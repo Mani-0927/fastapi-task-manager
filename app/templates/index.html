@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskSphere - Simple Task Manager</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger-color: #ef4444;
+            --danger-bg: #fee2e2;
+            --success-color: #10b981;
+            --font-main: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            padding: 3rem 1.5rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .stats-summary {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .stat-badge {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .stat-badge span {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Form */
+        .form-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        @media (max-width: 500px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .input-field {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            padding: 0.6rem 0.85rem;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        textarea.input-field {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .submit-btn {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.7rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background 0.2s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Controls */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-input {
+            padding-left: 2.25rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+        }
+
+        .filter-buttons {
+            display: flex;
+            background: #f1f5f9;
+            padding: 0.2rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.4rem 0.85rem;
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn.active {
+            background: #ffffff;
+            color: var(--text-primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Task Items */
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-height: 100px;
+        }
+
+        .task-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .task-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        /* Clean Circular Checkbox */
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .custom-checkbox:hover {
+            border-color: var(--primary-color);
+        }
+
+        .custom-checkbox.checked {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .custom-checkbox svg {
+            width: 10px;
+            height: 10px;
+            stroke: white;
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .custom-checkbox.checked svg {
+            opacity: 1;
+        }
+
+        .task-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .task-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .task-card.completed-state .task-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-description {
+            font-size: 0.825rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.25rem;
+            font-size: 0.725rem;
+            color: var(--text-secondary);
+        }
+
+        .due-badge {
+            background: #f1f5f9;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .due-badge.overdue {
+            color: var(--danger-color);
+            background: var(--danger-bg);
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.15s ease;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-primary);
+        }
+
+        .action-btn.delete:hover {
+            background: var(--danger-bg);
+            color: var(--danger-color);
+        }
+
+        .action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Pagination */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .page-info {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .page-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .page-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            padding: 0.35rem 0.75rem;
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1rem;
+            text-align: center;
+        }
+
+        .empty-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Loader */
+        .loader-spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 1.5rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo & Stats -->
+        <header>
+            <div class="logo-text">TaskSphere</div>
+            <div class="stats-summary">
+                <div class="stat-badge">Total: <span id="total-count">0</span></div>
+                <div class="stat-badge">Pending: <span id="pending-count">0</span></div>
+            </div>
+        </header>
+
+        <!-- Task Creation Card -->
+        <section class="card">
+            <h2 class="form-title">New Task</h2>
+            <form id="task-form">
+                <div class="input-row">
+                    <div class="form-group">
+                        <label for="task-title">Title</label>
+                        <input type="text" id="task-title" class="input-field" placeholder="Complete report design..." required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due">Due Date</label>
+                        <input type="datetime-local" id="task-due" class="input-field">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="task-desc">Description</label>
+                    <textarea id="task-desc" class="input-field" placeholder="Add extra details here..." maxlength="1000"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Add Task</button>
+            </form>
+        </section>
+
+        <!-- Controls (Filters, Search) -->
+        <div class="controls-row">
+            <div class="search-container">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="search-input" class="input-field search-input" placeholder="Search tasks...">
+            </div>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+        </div>
+
+        <!-- Task List Container -->
+        <section class="card" style="padding: 1.25rem 1.5rem;">
+            <div id="tasks-loader" class="loader-spinner" style="display: none;"></div>
+            <div id="tasks-list-container" class="tasks-list">
+                <!-- Dynamic cards inserted here -->
+            </div>
+
+            <!-- Pagination Row -->
+            <div class="pagination-container" id="pagination-panel">
+                <div class="page-info" id="page-info-label">Page 1 of 1</div>
+                <div class="page-buttons">
+                    <button class="page-btn" id="prev-page-btn" disabled>Previous</button>
+                    <button class="page-btn" id="next-page-btn" disabled>Next</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api/v1/tasks';
+        
+        let currentPage = 1;
+        let pageSize = 5;
+        let currentFilter = 'all'; 
+        let searchQuery = '';
+        let searchTimeout = null;
+
+        const taskForm = document.getElementById('task-form');
+        const tasksListContainer = document.getElementById('tasks-list-container');
+        const loader = document.getElementById('tasks-loader');
+        const searchInput = document.getElementById('search-input');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const totalCountSpan = document.getElementById('total-count');
+        const pendingCountSpan = document.getElementById('pending-count');
+        
+        const prevPageBtn = document.getElementById('prev-page-btn');
+        const nextPageBtn = document.getElementById('next-page-btn');
+        const pageInfoLabel = document.getElementById('page-info-label');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchTasks();
+            updateStats();
+        });
+
+        async function fetchTasks() {
+            loader.style.display = 'block';
+            tasksListContainer.innerHTML = '';
+            
+            let url = `${API_BASE_URL}/?page=${currentPage}&size=${pageSize}`;
+            
+            if (currentFilter === 'completed') {
+                url += '&completed=true';
+            } else if (currentFilter === 'pending') {
+                url += '&completed=false';
+            }
+            
+            if (searchQuery) {
+                url += `&search=${encodeURIComponent(searchQuery)}`;
+            }
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Failed to fetch tasks');
+                
+                const data = await response.json();
+                renderTasks(data.items);
+                setupPagination(data.total, data.page, data.pages);
+            } catch (error) {
+                console.error(error);
+                tasksListContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-text" style="color: var(--danger-color);">Error loading tasks. Please try again.</div>
+                    </div>
+                `;
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        async function updateStats() {
+            try {
+                const compUrl = `${API_BASE_URL}/?size=1&completed=true`;
+                const pendUrl = `${API_BASE_URL}/?size=1&completed=false`;
+                
+                const [compRes, pendRes] = await Promise.all([fetch(compUrl), fetch(pendUrl)]);
+                
+                if (compRes.ok && pendRes.ok) {
+                    const compData = await compRes.json();
+                    const pendData = await pendRes.json();
+                    
+                    totalCountSpan.textContent = compData.total + pendData.total;
+                    pendingCountSpan.textContent = pendData.total;
+                }
+            } catch (err) {
+                console.error("Failed to load statistics:", err);
+            }
+        }
+
+        function renderTasks(tasks) {
+            if (!tasks || tasks.length === 0) {
+                tasksListContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-text">No tasks found. Create one above!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            tasks.forEach(task => {
+                const isCompleted = task.completed;
+                const dateHtml = task.due_date ? formatDueDate(task.due_date) : '';
+                
+                const taskCard = document.createElement('div');
+                taskCard.className = `task-card ${isCompleted ? 'completed-state' : ''}`;
+                taskCard.id = `task-row-${task.id}`;
+                
+                taskCard.innerHTML = `
+                    <div class="task-left">
+                        <div class="custom-checkbox ${isCompleted ? 'checked' : ''}" onclick="toggleTaskCompletion(${task.id}, ${isCompleted})">
+                            <svg viewBox="0 0 24 24">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="task-details">
+                            <h3 class="task-title">${escapeHTML(task.title)}</h3>
+                            ${task.description ? `<p class="task-description">${escapeHTML(task.description)}</p>` : ''}
+                            <div class="task-meta">
+                                ${dateHtml}
+                                <span>Created: ${new Date(task.created_at).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="action-btn delete" onclick="deleteTask(${task.id})" title="Delete Task">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                tasksListContainer.appendChild(taskCard);
+            });
+        }
+
+        function formatDueDate(isoString) {
+            const dueDate = new Date(isoString);
+            const now = new Date();
+            const isOverdue = dueDate < now;
+            const displayStr = dueDate.toLocaleString(undefined, {
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit'
+            });
+            
+            return `
+                <div class="due-badge ${isOverdue ? 'overdue' : ''}">
+                    Due: ${displayStr}
+                </div>
+            `;
+        }
+
+        function setupPagination(total, page, totalPages) {
+            currentPage = page;
+            pageInfoLabel.textContent = `Page ${page} of ${totalPages || 1}`;
+            
+            prevPageBtn.disabled = page <= 1;
+            nextPageBtn.disabled = page >= totalPages;
+        }
+
+        taskForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const titleInput = document.getElementById('task-title');
+            const descInput = document.getElementById('task-desc');
+            const dueInput = document.getElementById('task-due');
+            
+            const taskData = {
+                title: titleInput.value.trim(),
+                description: descInput.value.trim() || null,
+                completed: false,
+                due_date: dueInput.value ? new Date(dueInput.value).toISOString() : null
+            };
+
+            try {
+                const response = await fetch(API_BASE_URL + '/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(taskData)
+                });
+                
+                if (response.ok) {
+                    taskForm.reset();
+                    currentPage = 1; 
+                    await fetchTasks();
+                    await updateStats();
+                } else {
+                    const errInfo = await response.json();
+                    alert("Validation Error: " + JSON.stringify(errInfo.detail));
+                }
+            } catch (err) {
+                console.error("Create task failed:", err);
+                alert("Failed to create task.");
+            }
+        });
+
+        async function toggleTaskCompletion(id, currentCompleted) {
+            const card = document.getElementById(`task-row-${id}`);
+            const checkbox = card.querySelector('.custom-checkbox');
+            
+            if (currentCompleted) {
+                card.classList.remove('completed-state');
+                checkbox.classList.remove('checked');
+            } else {
+                card.classList.add('completed-state');
+                checkbox.classList.add('checked');
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: !currentCompleted })
+                });
+
+                if (!response.ok) throw new Error('Failed to update');
+                
+                await fetchTasks();
+                await updateStats();
+            } catch (err) {
+                console.error("Toggle complete failed:", err);
+                if (currentCompleted) {
+                    card.classList.add('completed-state');
+                    checkbox.classList.add('checked');
+                } else {
+                    card.classList.remove('completed-state');
+                    checkbox.classList.remove('checked');
+                }
+            }
+        }
+
+        async function deleteTask(id) {
+            if (!confirm("Are you sure?")) return;
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    await fetchTasks();
+                    await updateStats();
+                }
+            } catch (err) {
+                console.error("Delete task failed:", err);
+            }
+        }
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchQuery = searchInput.value.trim();
+                currentPage = 1; 
+                fetchTasks();
+            }, 300);
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                currentPage = 1;
+                fetchTasks();
+            });
+        });
+
+        prevPageBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                fetchTasks();
+            }
+        });
+
+        nextPageBtn.addEventListener('click', () => {
+            currentPage++;
+            fetchTasks();
+        });
+
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

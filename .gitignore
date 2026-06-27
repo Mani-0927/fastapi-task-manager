@@ -1,0 +1,28 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Python cache & build files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+dist/
+build/
+*.egg-info/
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+
+# Secret files containing credentials
+.env
+
+# OS specific files
+.DS_Store
+Thumbs.db
+desktop.ini
